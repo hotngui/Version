@@ -28,3 +28,15 @@ extension Version: Codable {
         try container.encode(description)
     }
 }
+
+/// Saves a dictionary with versions as its keys as an object, such as `{"3.2.0": "notes"}`. Without this, Swift would save it as a
+/// list of alternating keys and values.
+extension Version: CodingKeyRepresentable {
+    public var codingKey: any CodingKey {
+        VersionCodingKey(stringValue: description)
+    }
+
+    public init?<Key: CodingKey>(codingKey: Key) {
+        self.init(codingKey.stringValue)
+    }
+}

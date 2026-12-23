@@ -65,4 +65,29 @@ struct VersionCodableTests {
             try JSONDecoder().decode([String: Version].self, from: Data(#"{"version": 3.10}"#.utf8))
         }
     }
+
+    @Test func savesDictionaryKeysAsJSONObject() throws {
+        let json = try JSONEncoder().encode([Version(3, 1): "notes"])
+
+        #expect(String(bytes: json, encoding: .utf8) == #"{"3.1.0":"notes"}"#)
+    }
+
+    @Test func readsDictionaryKeysFromServer() throws {
+        let json = Data(#"{"3.2": "newer", "3.1.4-beta.2+exp.5": "older"}"#.utf8)
+        let notes = try JSONDecoder().decode([Version: String].self, from: json)
+
+        #expect(notes[Version(3, 2)] == "newer")
+        #expect(notes.keys.sorted().map(\.description) == ["3.1.4-beta.2+exp.5", "3.2.0"])
+    }
+
+    @Test func rejectsInvalidDictionaryKey() {
+        let error = #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode([Version: String].self, from: Data(#"{"v1.2.3": "notes"}"#.utf8))
+        }
+
+        guard case .dataCorrupted = error else {
+            Issue.record("Expected dataCorrupted, got \(String(describing: error))")
+            return
+        }
+    }
 }

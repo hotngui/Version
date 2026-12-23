@@ -5,18 +5,22 @@ You can create one from a string or from numbers, compare two of them, and save 
 
 It works on iOS, iPadOS, macOS, tvOS, visionOS and watchOS, version 26 or later. It has no dependencies.
 
-## Adding it to a project
+## Installation
 
-In Xcode, choose **File > Add Package Dependencies… > Add Local…** and pick this folder.
+In Xcode, choose **File > Add Package Dependencies…** and enter:
 
-In a `Package.swift`, give the path to this folder:
+```
+https://github.com/hotngui/Version.git
+```
+
+Or add it to your own `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(path: "../Version")
+    .package(url: "https://github.com/hotngui/Version.git", from: "1.0.0")
 ],
 targets: [
-    .target(name: "MyFeature", dependencies: [.product(name: "Version", package: "Version")])
+    .target(name: "YourApp", dependencies: [.product(name: "Version", package: "Version")])
 ]
 ```
 
@@ -85,9 +89,19 @@ Build info is ignored, as semver requires: `1.0.0+1` and `1.0.0+2` are equal. Co
 A version is saved as one string, so a server's `{"version": "3.2.0"}` can be decoded directly. A string that isn't a version throws
 `DecodingError.dataCorrupted`.
 
+Versions also work as dictionary keys. `[Version: String]` is saved as an object, such as `{"3.2.0": "Bug fixes"}`. Two things to know:
+
+- If the object has the same version twice, such as `3.2` and `3.2.0`, only one of them is kept.
+- Don't use `JSONEncoder`'s `.convertToSnakeCase` with such a dictionary. It rewrites capital letters in the keys, so `1.0.0-RC.1` becomes
+  `1.0.0-_rc.1`, which can't be read back.
+
 `PropertyListEncoder` can't save a single string by itself, so it can't save a lone `Version`. It works when the version is inside
 another value, such as a struct or an array. `JSONEncoder` can do both.
 
 ## Name clash
 
 The package and the type are both called `Version`. If your project has another `Version`, write `Version::Version` for this one.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
