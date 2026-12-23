@@ -3,7 +3,8 @@
 A Swift package with one type, `Version`, that represents a version number as defined by [Semantic Versioning](https://semver.org).
 You can create one from a string or from numbers, compare two of them, and save them with `Codable`.
 
-It works on iOS, iPadOS, macOS, tvOS, visionOS and watchOS, version 26 or later. It has no dependencies.
+It works on iOS, iPadOS, macOS, tvOS, visionOS and watchOS, version 26 or later, and needs Swift 6.2 or later. It has no
+dependencies.
 
 ## Installation
 
@@ -100,7 +101,8 @@ another value, such as a struct or an array. `JSONEncoder` can do both.
 
 ## Name clash
 
-The package and the type are both called `Version`. If your project has another `Version`, write `Version::Version` for this one.
+The package and the type are both called `Version`. If your project has another `Version`, write `Version::Version` for this one. That
+needs Swift 6.3 or later.
 
 ## License
 
